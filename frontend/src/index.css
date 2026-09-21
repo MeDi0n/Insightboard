@@ -98,6 +98,8 @@ body {
 .app-shell {
   background: var(--color-bg-elevated);
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 .page-width {
@@ -107,8 +109,9 @@ body {
 }
 
 .app-layout {
+  flex: 1;
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
 }
 
 .app-main {
