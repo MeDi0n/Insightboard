@@ -23,11 +23,15 @@ function getUploadErrorMessage(error: Error | null): string | null {
   }
 }
 
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
 const UploadForm = ({ onCreated }: UploadFormProps) => {
   const [file, setFile] = useState<File | null>(null);
   const { mutate, isPending, error } = useUploadDashboard();
   const errorMessage = getUploadErrorMessage(error);
   const queryClient = useQueryClient();
+
+  const isTooLarge = file !== null && file.size > MAX_FILE_SIZE;
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     setFile(e.target.files?.[0] ?? null);
@@ -69,8 +73,15 @@ const UploadForm = ({ onCreated }: UploadFormProps) => {
             {file && <span className="filename">{file.name}</span>}
           </label>
           {errorMessage && <span className="upload-error">{errorMessage}</span>}
+          {isTooLarge && (
+            <span className="upload-error">The file is larger than 5 MB</span>
+          )}
 
-          <button type="submit" className="submit" disabled={isPending}>
+          <button
+            type="submit"
+            className="submit"
+            disabled={isPending || isTooLarge}
+          >
             {isPending ? "Uploading..." : "Build dashboard"}
           </button>
         </form>
