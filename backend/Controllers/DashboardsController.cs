@@ -1,6 +1,7 @@
 using Insightboard.Api.Services.Abstractions;
 using Insightboard.Api.Storage;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Insightboard.Api.Controllers;
 
@@ -31,6 +32,7 @@ public class DashboardsController : ControllerBase
         }
     }
 
+    [EnableRateLimiting("uploads")]
     [HttpPost]
     public async Task<IActionResult> Create(IFormFile file)
     {

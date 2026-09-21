@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using Insightboard.Api.Ai;
 using Insightboard.Api.Ai.Prompts;
 using Insightboard.Api.Ai.Validation;
@@ -64,6 +65,30 @@ builder.Services.AddSingleton<DashboardGenerationQueue>();
 
 builder.Services.AddHostedService<DashboardGenerationWorker>();
 
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddPolicy(
+        "uploads",
+        context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                factory: _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 5,
+                    Window = TimeSpan.FromHours(1),
+                }
+            )
+    );
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, token) =>
+    {
+        await context.HttpContext.Response.WriteAsJsonAsync(
+            new { error = "Too many uploads. Try again in an hour." },
+            token
+        );
+    };
+});
+
 var app = builder.Build();
 
 var dbFactory = app.Services.GetRequiredService<IDbContextFactory<AppDbContext>>();
@@ -84,6 +109,8 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseCors("frontend");
+
+app.UseRateLimiter();
 
 app.UseAuthorization();
 

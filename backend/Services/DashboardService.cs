@@ -79,6 +79,8 @@ public class DashboardService : IDashboardService
         return null;
     }
 
+    private const long MaxFileSizeBytes = 5 * 1024 * 1024;
+
     public async Task<CreateDashboardResult> CreateAsync(Stream stream, string filename)
     {
         if (stream.Length == 0)
@@ -87,6 +89,15 @@ public class DashboardService : IDashboardService
             {
                 IsSuccess = false,
                 Error = "File is empty or was not provided.",
+            };
+        }
+
+        if (stream.Length > MaxFileSizeBytes)
+        {
+            return new CreateDashboardResult
+            {
+                IsSuccess = false,
+                Error = "The file is larger than 5 MB.",
             };
         }
 
