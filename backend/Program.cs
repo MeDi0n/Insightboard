@@ -9,6 +9,7 @@ using Insightboard.Api.Parsing;
 using Insightboard.Api.Services;
 using Insightboard.Api.Services.Abstractions;
 using Insightboard.Api.Storage;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -35,7 +36,7 @@ builder.Services.AddCors(options =>
         "frontend",
         policy =>
             policy
-                .WithOrigins("http://localhost:5173") // кому разрешаем
+                .WithOrigins(builder.Configuration["Cors:FrontendOrigin"]!) // кому разрешаем
                 .AllowAnyHeader()
                 .AllowAnyMethod()
     );
@@ -60,6 +61,13 @@ builder.Services.AddSingleton<DashboardSpecValidator>();
 builder.Services.AddSingleton<DashboardStore>();
 builder.Services.AddSingleton<AiCallLogStore>();
 builder.Services.AddSingleton<IDashboardService, DashboardService>();
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 builder.Services.AddSingleton<DashboardGenerationQueue>();
 
@@ -90,6 +98,8 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();
 
 var dbFactory = app.Services.GetRequiredService<IDbContextFactory<AppDbContext>>();
 using (var db = dbFactory.CreateDbContext())
