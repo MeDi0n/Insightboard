@@ -1,7 +1,7 @@
 import {
-  Bar,
-  BarChart,
   CartesianGrid,
+  Line,
+  LineChart as RechartsLineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -11,15 +11,14 @@ import type { ChartProps } from "./Chart";
 import { withGaps } from "./chartData";
 import { useChartTheme } from "./chartTheme";
 
-const Chart = ({ chart, data }: ChartProps) => {
+const LineChart = ({ chart, data }: ChartProps) => {
   const theme = useChartTheme();
 
   return (
     <ResponsiveContainer width="100%" height={300}>
-      <BarChart
+      <RechartsLineChart
         data={withGaps(data, chart.y)}
         margin={{ top: 8, right: 8, bottom: 0, left: -16 }}
-        barCategoryGap="25%"
       >
         <CartesianGrid
           stroke={theme.grid}
@@ -39,7 +38,7 @@ const Chart = ({ chart, data }: ChartProps) => {
           tick={{ fill: theme.axisText, fontSize: 11 }}
         />
         <Tooltip
-          cursor={{ fill: theme.grid, opacity: 0.45 }}
+          cursor={{ stroke: theme.axisLine, strokeDasharray: "3 3" }}
           contentStyle={{
             background: theme.tooltipBg,
             border: `1px solid ${theme.tooltipBorder}`,
@@ -49,15 +48,16 @@ const Chart = ({ chart, data }: ChartProps) => {
           }}
           labelStyle={{ color: theme.text }}
         />
-        <Bar
+        <Line
           dataKey={chart.y}
-          fill={theme.accent}
-          radius={[4, 4, 0, 0]}
-          maxBarSize={48}
+          stroke={theme.accent}
+          strokeWidth={2.5}
+          dot={{ r: 4, fill: theme.accent, strokeWidth: 0 }}
+          activeDot={{ r: 5 }}
         />
-      </BarChart>
+      </RechartsLineChart>
     </ResponsiveContainer>
   );
 };
 
-export default Chart;
+export default LineChart;
