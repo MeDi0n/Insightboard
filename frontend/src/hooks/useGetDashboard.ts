@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { ZodError } from "zod";
+import { dashboardKeys } from "../api/dashboardKeys";
 import api from "../api/httpClient";
 import {
   DashboardSchema,
@@ -10,7 +11,7 @@ import {
 
 export function useGetDashboard(id: string) {
   return useQuery<Dashboard>({
-    queryKey: ["dashboard", id],
+    queryKey: dashboardKeys.detail(id),
     queryFn: async () => {
       const res = await api.get(`/dashboards/${id}`);
       return DashboardSchema.parse(res.data);

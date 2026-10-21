@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { Upload } from "lucide-react";
 import React, { useState } from "react";
+import { dashboardKeys } from "../../api/dashboardKeys";
 import { useUploadDashboard } from "../../hooks/useUploadDashboard";
 import "./UploadForm.css";
 
@@ -44,7 +45,7 @@ const UploadForm = ({ onCreated }: UploadFormProps) => {
 
     mutate(file, {
       onSuccess: (data) => {
-        queryClient.invalidateQueries({ queryKey: ["dashboards"] });
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.list });
         onCreated(data.id);
       },
     });
