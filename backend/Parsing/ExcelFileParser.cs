@@ -2,7 +2,7 @@ using ClosedXML.Excel;
 
 namespace Insightboard.Api.Parsing;
 
-public class ExcelParser : IFileParser
+public class ExcelFileParser : IFileParser
 {
     public bool AllowedExtension(string extension)
     {

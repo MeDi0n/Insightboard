@@ -50,11 +50,11 @@ builder.Services.AddDbContextFactory<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Default"))
 );
 
-builder.Services.AddSingleton<IFileParser, CsvParser>();
+builder.Services.AddSingleton<IFileParser, CsvFileParser>();
 
-builder.Services.AddSingleton<IFileParser, ExcelParser>();
+builder.Services.AddSingleton<IFileParser, ExcelFileParser>();
 
-builder.Services.AddSingleton<IFileParser, PdfParser>();
+builder.Services.AddSingleton<IFileParser, PdfFileParser>();
 
 builder.Services.AddSingleton<DashboardSpecValidator>();
 

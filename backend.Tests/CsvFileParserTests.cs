@@ -1,9 +1,9 @@
 using System.Text;
 using Insightboard.Api.Parsing;
 
-namespace CsvParserTests;
+namespace CsvFileParserTests;
 
-public class CsvParserTests
+public class CsvFileParserTests
 {
     private static Stream MakeFile(string content)
     {
@@ -15,7 +15,7 @@ public class CsvParserTests
     [Fact]
     public void Parse_ValidCsv_ReturnsColumnsAndRows()
     {
-        var parser = new CsvParser();
+        var parser = new CsvFileParser();
 
         // Arrange
         var csv = """
@@ -38,7 +38,7 @@ public class CsvParserTests
     [Fact]
     public void Parse_RaggedRow_FillsMissingCellsWithEmpty()
     {
-        var parser = new CsvParser();
+        var parser = new CsvFileParser();
 
         // Arrange
         var csv = """
@@ -61,7 +61,7 @@ public class CsvParserTests
     [Fact]
     public void Parse_EmptyHeader_Throws()
     {
-        var parser = new CsvParser();
+        var parser = new CsvFileParser();
 
         // Arrange
         var csv = """

@@ -3,7 +3,7 @@ namespace Insightboard.Api.Parsing;
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.DocumentLayoutAnalysis.TextExtractor;
 
-public class PdfParser : IFileParser
+public class PdfFileParser : IFileParser
 {
     public bool AllowedExtension(string extension)
     {

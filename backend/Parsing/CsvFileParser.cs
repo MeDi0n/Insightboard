@@ -1,6 +1,6 @@
 namespace Insightboard.Api.Parsing;
 
-public class CsvParser : IFileParser
+public class CsvFileParser : IFileParser
 {
     public bool AllowedExtension(string extension)
     {
