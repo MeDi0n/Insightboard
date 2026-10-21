@@ -5,7 +5,7 @@ using Insightboard.Api.Ai;
 using Insightboard.Api.Ai.Prompts;
 using Insightboard.Api.Ai.Validation;
 using Insightboard.Api.Background;
-using Insightboard.Api.Parsing;
+using Insightboard.Api.Files.Parsing;
 using Insightboard.Api.Services;
 using Insightboard.Api.Services.Abstractions;
 using Insightboard.Api.Storage;

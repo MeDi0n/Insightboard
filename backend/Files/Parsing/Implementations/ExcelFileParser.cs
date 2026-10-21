@@ -1,6 +1,6 @@
 using ClosedXML.Excel;
 
-namespace Insightboard.Api.Parsing;
+namespace Insightboard.Api.Files.Parsing;
 
 public class ExcelFileParser : IFileParser
 {

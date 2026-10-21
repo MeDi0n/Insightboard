@@ -1,4 +1,4 @@
-namespace Insightboard.Api.Parsing;
+namespace Insightboard.Api.Files.Parsing;
 
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.DocumentLayoutAnalysis.TextExtractor;
