@@ -1,15 +1,11 @@
 import { ChartNoAxesColumnIncreasing, Moon, Sun } from "lucide-react";
-import type { Dispatch, SetStateAction } from "react";
 import { Link, NavLink } from "react-router-dom";
-import type { Colors } from "../../hooks/useTheme";
+import { useThemeContext } from "../../hooks/useThemeContext";
 import "./Header.css";
 
-type Props = {
-  colorTheme: Colors;
-  setColorTheme: Dispatch<SetStateAction<Colors>>;
-};
+const Header = () => {
+  const { colorTheme, setColorTheme } = useThemeContext();
 
-const Header = ({ colorTheme, setColorTheme }: Props) => {
   const toggleTheme = () => {
     setColorTheme((prev) => (prev === "light" ? "dark" : "light"));
   };

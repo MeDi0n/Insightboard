@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useThemeContext } from "../../hooks/useThemeContext";
 
 type ChartTheme = {
   accent: string;
@@ -35,18 +35,7 @@ const dark: ChartTheme = {
   tooltipShadow: "0 8px 24px rgba(0, 0, 0, 0.5)",
 };
 
-const subscribe = (onChange: () => void) => {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-theme"],
-  });
-  return () => observer.disconnect();
-};
-
-const getSnapshot = () => document.documentElement.getAttribute("data-theme");
-
 export function useChartTheme(): ChartTheme {
-  const theme = useSyncExternalStore(subscribe, getSnapshot);
-  return theme === "dark" ? dark : light;
+  const { colorTheme } = useThemeContext();
+  return colorTheme === "dark" ? dark : light;
 }
