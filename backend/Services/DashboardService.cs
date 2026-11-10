@@ -72,6 +72,7 @@ public class DashboardService : IDashboardService
             if (result.IsValid)
             {
                 result.Spec!.Data = parsed.Rows;
+                result.Spec!.Columns = parsed.Columns;
                 return result.Spec;
             }
             errors = result.Errors ?? new List<string>();

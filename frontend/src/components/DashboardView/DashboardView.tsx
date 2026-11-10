@@ -3,12 +3,15 @@ import { useGetDashboard } from "../../hooks/useGetDashboard";
 import { DashboardStatus } from "../../models/DashboardModel";
 import Chart from "../Charts/Chart";
 import DashboardSkeleton from "../DashboardSkeleton/DashboardSkeleton";
+import { DataTable } from "../DataTable/DataTable";
 import ErrorState from "../ErrorState/ErrorState";
 import GeneratingState from "../GeneratingState/GeneratingState";
 import "./DashboardView.css";
 import { getDashboardError } from "./getDashboardError";
 
 export type DashboardViewProps = { id: string };
+
+const MAX_TABLE_ROWS = 100;
 
 const DashboardView = ({ id }: DashboardViewProps) => {
   const { data, isLoading, error } = useGetDashboard(id);
@@ -41,6 +44,8 @@ const DashboardView = ({ id }: DashboardViewProps) => {
 
   const spec = data.spec;
 
+  const visibleRows = spec.data.slice(0, MAX_TABLE_ROWS);
+
   return (
     <div className="page-width">
       <div className="dashboard-grid">
@@ -54,6 +59,11 @@ const DashboardView = ({ id }: DashboardViewProps) => {
           </div>
         ))}
       </div>
+      <DataTable
+        data={visibleRows}
+        columns={spec.columns}
+        totalRows={spec.data.length}
+      />
     </div>
   );
 };

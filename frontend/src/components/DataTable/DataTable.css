@@ -1,0 +1,61 @@
+.data-table-card {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5);
+  margin-bottom: var(--space-5);
+  min-width: 0;
+}
+
+[data-theme="dark"] .data-table-card {
+  background: #1c2029;
+}
+
+/* Wide files scroll sideways and long ones scroll down inside the card,
+   so the page itself never overflows. */
+.data-table-scroll {
+  max-height: 480px;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.data-table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.data-table-scroll th,
+.data-table-scroll td {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* The header stays visible while the rows scroll under it. */
+.data-table-scroll th {
+  position: sticky;
+  top: 0;
+  background: var(--color-bg-elevated);
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.data-table-scroll tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table-scroll tbody tr:hover td {
+  background: var(--color-accent-subtle);
+}
+
+.data-table-caption {
+  margin-top: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
