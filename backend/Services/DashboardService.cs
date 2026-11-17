@@ -40,19 +40,23 @@ public class DashboardService : IDashboardService
         _aiCallLogStore = aiCallLogStore;
     }
 
-    public async Task<DashboardSpec?> GenerateAsync(Guid dashboardId, TableData parsed)
+    public async Task<DashboardSpec?> GenerateAsync(
+        Guid dashboardId,
+        TableData parsed,
+        int ChartCount
+    )
     {
         var columns = parsed.Columns;
         var errors = new List<string>();
         for (int i = 0; i < 3; i++)
         {
-            var prompt = _builder.Build(columns, errors);
+            var prompt = _builder.Build(columns, errors, ChartCount);
 
             var stopwatch = Stopwatch.StartNew();
             var response = await _ai.SendMessageAsync(prompt);
             var durationMs = (int)stopwatch.ElapsedMilliseconds;
 
-            var result = _validator.Validate(response.Text, columns);
+            var result = _validator.Validate(response.Text, columns, ChartCount);
 
             await _aiCallLogStore.AddAsync(
                 new AiCallLog
@@ -81,9 +85,26 @@ public class DashboardService : IDashboardService
     }
 
     private const long MaxFileSizeBytes = 5 * 1024 * 1024;
+    private const int MaxChartCount = 6;
+    private const int DefaultChartCount = 2;
 
-    public async Task<CreateDashboardResult> CreateAsync(Stream stream, string filename)
+    public async Task<CreateDashboardResult> CreateAsync(
+        Stream stream,
+        string filename,
+        int? chartCount
+    )
     {
+        var requestedChartCount = chartCount ?? DefaultChartCount;
+
+        if (requestedChartCount > MaxChartCount || requestedChartCount <= 0)
+        {
+            return new CreateDashboardResult
+            {
+                IsSuccess = false,
+                Error = $"The charts must be from 1 to {MaxChartCount}",
+            };
+        }
+
         if (stream.Length == 0)
         {
             return new CreateDashboardResult
@@ -136,6 +157,17 @@ public class DashboardService : IDashboardService
             };
         }
 
+        var maxCurrentCharts = (parsed.Columns.Count - 1) * 2;
+
+        if (requestedChartCount > maxCurrentCharts)
+        {
+            return new CreateDashboardResult
+            {
+                IsSuccess = false,
+                Error = $"The charts must be from 1 to {maxCurrentCharts}",
+            };
+        }
+
         var id = Guid.NewGuid();
         var dashboard = new DashboardModel
         {
@@ -145,7 +177,14 @@ public class DashboardService : IDashboardService
             CreatedAt = DateTimeOffset.UtcNow,
         };
         await _store.Add(dashboard);
-        await _queue.EnqueueAsync(new DashboardGenerationJob { DashboardId = id, Table = parsed });
+        await _queue.EnqueueAsync(
+            new DashboardGenerationJob
+            {
+                DashboardId = id,
+                Table = parsed,
+                ChartCount = requestedChartCount,
+            }
+        );
 
         return new CreateDashboardResult { IsSuccess = true, Id = id };
     }

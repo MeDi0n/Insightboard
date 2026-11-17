@@ -34,11 +34,11 @@ public class DashboardsController : ControllerBase
 
     [EnableRateLimiting("uploads")]
     [HttpPost]
-    public async Task<IActionResult> Create(IFormFile file)
+    public async Task<IActionResult> Create(IFormFile file, [FromForm] int? chartCount)
     {
         using var stream = file.OpenReadStream();
 
-        var result = await _dashboardService.CreateAsync(stream, file.FileName);
+        var result = await _dashboardService.CreateAsync(stream, file.FileName, chartCount);
         if (result.IsSuccess == false)
         {
             return BadRequest(new { error = result.Error });

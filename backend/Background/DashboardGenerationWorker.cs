@@ -47,7 +47,11 @@ public class DashboardGenerationWorker : BackgroundService
 
             try
             {
-                var spec = await _dashboardService.GenerateAsync(job.DashboardId, job.Table);
+                var spec = await _dashboardService.GenerateAsync(
+                    job.DashboardId,
+                    job.Table,
+                    job.ChartCount
+                );
 
                 if (spec == null)
                 {

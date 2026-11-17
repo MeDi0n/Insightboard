@@ -15,7 +15,7 @@ public class DashboardSpecValidatorTests
         List<string> columns = ["month", "sales"];
 
         // Act
-        var result = validator.Validate(example, columns);
+        var result = validator.Validate(example, columns, 1);
 
         // Assert
         Assert.NotNull(result.Spec);
@@ -33,7 +33,7 @@ public class DashboardSpecValidatorTests
         List<string> columns = ["month", "sales"];
 
         // Act
-        var result = validator.Validate(example, columns);
+        var result = validator.Validate(example, columns, 1);
 
         // Assert
         Assert.False(result.IsValid);
@@ -51,7 +51,7 @@ public class DashboardSpecValidatorTests
         List<string> columns = [];
 
         // Act
-        var result = validator.Validate(example, columns);
+        var result = validator.Validate(example, columns, 1);
 
         // Assert
         Assert.False(result.IsValid);
@@ -68,7 +68,7 @@ public class DashboardSpecValidatorTests
         List<string> columns = ["month", "sales"];
 
         // Act
-        var result = validator.Validate(example, columns);
+        var result = validator.Validate(example, columns, 1);
 
         // Assert
         Assert.False(result.IsValid);
@@ -85,7 +85,7 @@ public class DashboardSpecValidatorTests
         List<string> columns = ["month", "sales"];
 
         // Act
-        var result = validator.Validate(example, columns);
+        var result = validator.Validate(example, columns, 1);
 
         // Assert
         Assert.False(result.IsValid);
@@ -102,7 +102,7 @@ public class DashboardSpecValidatorTests
         List<string> columns = ["month", "sales"];
 
         // Act
-        var result = validator.Validate(example, columns);
+        var result = validator.Validate(example, columns, 1);
 
         // Assert
         Assert.Equal(4, result.Errors!.Count);
@@ -118,7 +118,7 @@ public class DashboardSpecValidatorTests
         List<string> columns = ["month", "sales"];
 
         // Act
-        var result = validator.Validate(example, columns);
+        var result = validator.Validate(example, columns, 1);
 
         // Assert
         Assert.Single(result.Errors!);
@@ -136,7 +136,7 @@ public class DashboardSpecValidatorTests
         List<string> columns = ["month", "sales"];
 
         // Act
-        var result = validator.Validate(example, columns);
+        var result = validator.Validate(example, columns, 1);
 
         // Assert
         Assert.Contains("chart type is empty", result.Errors!);
@@ -155,9 +155,26 @@ public class DashboardSpecValidatorTests
         List<string> columns = ["month", "sales"];
 
         // Act
-        var result = validator.Validate(example, columns);
+        var result = validator.Validate(example, columns, 1);
 
         // Assert
         Assert.False(result.IsValid);
+    }
+
+    [Fact]
+    public void Validate_InvalidDashboardCount_ReturnsInvalid()
+    {
+        // Arrange
+        var validator = new DashboardSpecValidator();
+        var example = """
+            {"charts":[{"type":"bar","title":"sales","x":"month","y":"sales"}]}
+            """;
+        List<string> columns = ["month", "sales"];
+
+        // Act
+        var result = validator.Validate(example, columns, 2);
+
+        // Assert
+        Assert.Contains("Expected: 2 Received: 1", result.Errors!);
     }
 }

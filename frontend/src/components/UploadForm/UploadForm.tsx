@@ -28,6 +28,7 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 const UploadForm = ({ onCreated }: UploadFormProps) => {
   const [file, setFile] = useState<File | null>(null);
+  const [chartCount, setChartCount] = useState<number>(2);
   const { mutate, isPending, error } = useUploadDashboard();
   const errorMessage = getUploadErrorMessage(error);
   const queryClient = useQueryClient();
@@ -38,17 +39,24 @@ const UploadForm = ({ onCreated }: UploadFormProps) => {
     setFile(e.target.files?.[0] ?? null);
   }
 
+  function handleChartCountChange(e: React.ChangeEvent<HTMLSelectElement>) {
+    setChartCount(Number(e.target.value));
+  }
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
     if (!file) return;
 
-    mutate(file, {
-      onSuccess: (data) => {
-        queryClient.invalidateQueries({ queryKey: dashboardKeys.list });
-        onCreated(data.id);
+    mutate(
+      { file, chartCount },
+      {
+        onSuccess: (data) => {
+          queryClient.invalidateQueries({ queryKey: dashboardKeys.list });
+          onCreated(data.id);
+        },
       },
-    });
+    );
   }
 
   return (
@@ -77,6 +85,15 @@ const UploadForm = ({ onCreated }: UploadFormProps) => {
           {isTooLarge && (
             <span className="upload-error">The file is larger than 5 MB</span>
           )}
+
+          <select value={chartCount} onChange={handleChartCountChange}>
+            <option value={1} label="Charts 1"></option>
+            <option value={2} label="Charts 2"></option>
+            <option value={3} label="Charts 3"></option>
+            <option value={4} label="Charts 4"></option>
+            <option value={5} label="Charts 5"></option>
+            <option value={6} label="Charts 6"></option>
+          </select>
 
           <button
             type="submit"

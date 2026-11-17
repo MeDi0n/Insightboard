@@ -5,7 +5,7 @@ namespace Insightboard.Api.Services.Abstractions;
 
 public interface IDashboardService
 {
-    Task<DashboardSpec?> GenerateAsync(Guid DashboardId, TableData parsed);
-    Task<CreateDashboardResult> CreateAsync(Stream stream, string filename);
+    Task<DashboardSpec?> GenerateAsync(Guid DashboardId, TableData parsed, int ChartCount);
+    Task<CreateDashboardResult> CreateAsync(Stream stream, string filename, int? chartCount);
     Task<IReadOnlyCollection<DashboardListItem>> GetAll();
 }
