@@ -8,7 +8,7 @@ import {
   YAxis,
 } from "recharts";
 import type { ChartProps } from "./Chart";
-import { withGaps } from "./chartData";
+import { formatXAxisLabel, withGaps } from "./chartData";
 import { useChartTheme } from "./chartTheme";
 
 const BarChart = ({ chart, data }: ChartProps) => {
@@ -27,6 +27,7 @@ const BarChart = ({ chart, data }: ChartProps) => {
           vertical={false}
         />
         <XAxis
+          tickFormatter={formatXAxisLabel}
           dataKey={chart.x}
           stroke={theme.axisLine}
           tickLine={false}

@@ -10,3 +10,12 @@ export function withGaps(
     [key]: row[key] === "" || row[key] === undefined ? null : row[key],
   }));
 }
+
+export function formatXAxisLabel(value: string) {
+  const correctedValue: string = value.trim();
+  if (correctedValue === "") {
+    return "(no value)";
+  } else {
+    return value;
+  }
+}
