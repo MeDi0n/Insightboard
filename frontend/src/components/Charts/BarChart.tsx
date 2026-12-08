@@ -2,6 +2,7 @@ import {
   Bar,
   CartesianGrid,
   BarChart as RechartsBarChart,
+  ReferenceArea,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -13,6 +14,9 @@ import { useChartTheme } from "./chartTheme";
 
 const BarChart = ({ chart, data }: ChartProps) => {
   const theme = useChartTheme();
+  const missingXValues = data
+    .filter((row) => row[chart.y].trim() === "")
+    .map((row) => row[chart.x]);
 
   return (
     <ResponsiveContainer width="100%" height={300}>
@@ -39,6 +43,19 @@ const BarChart = ({ chart, data }: ChartProps) => {
           tickLine={false}
           tick={{ fill: theme.axisText, fontSize: 11 }}
         />
+
+        {missingXValues.map((el, index) => (
+          <ReferenceArea
+            key={index}
+            x1={el}
+            x2={el}
+            fill={theme.grid}
+            stroke={theme.axisText}
+            strokeDasharray="10 5"
+            label="no data"
+          />
+        ))}
+
         <Tooltip
           cursor={{ fill: theme.grid, opacity: 0.45 }}
           contentStyle={{
