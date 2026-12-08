@@ -36,6 +36,8 @@ File parsing: ClosedXML (Excel), PdfPig (PDF).
 
 **Measuring the cost of bad answers.** Every call to the model is logged — attempt number, model version, input and output tokens, duration, and whether the answer passed validation. The `/usage` page sums this up, including how many tokens were spent on answers the validator rejected. That number turns "the prompt could be better" into something measurable: if the wasted share grows, the prompt needs work, and after changing it you can see whether it actually helped. The totals are calculated in the database (`COUNT`/`SUM`), not by loading every log row into memory.
 
+**Missing values: show the gap, never invent a number.** An empty cell is not a zero — it can mean "nothing happened" or "nobody wrote it down", and the app can't tell which. So it never guesses: a missing value breaks the line on a line chart, marks the spot with a dashed "no data" area on a bar chart (a zero bar and a missing bar would otherwise look identical), and shows "no data" in the tooltip. A row with an empty category on the X axis is still drawn and labeled "(no value)", so the data doesn't silently disappear. All of this happens only at render time on the frontend: the parsed data stays exactly as it was in the file, and the data table under the charts shows it unchanged.
+
 ## Running locally
 
 **Requirements:** .NET 10 SDK, Node.js 20+, an Anthropic API key.
@@ -75,7 +77,7 @@ backend/
   Background/    generation queue and background worker
   Controllers/   HTTP layer only: accept the request, call a service, pick a status code
   Models/        domain models (dashboards, charts, AI call logs)
-  Parsing/       CSV / Excel / PDF parsers behind IFileParser
+  Files/Parsing/ CSV / Excel / PDF parsers behind IFileParser
   Services/      business logic
   Storage/       EF Core context and stores
   Migrations/    database schema history
@@ -95,3 +97,5 @@ docs/            flow diagram, API contract, design notes
 - **The generation queue lives in memory.** A job waiting in the queue during a restart is lost; the dashboard is marked as failed on the next start instead of hanging, but the user has to upload the file again. A persistent queue (or a jobs table in the database) would fix it.
 - **One SQLite file.** Fine for a single server, but the backend can't be scaled to several instances. The database path also depends on the folder the backend is started from.
 - **Only bar and line charts.** Adding a type means extending the enum on both sides, the validator and one chart component.
+- **A row with an empty X value still sits between its neighbours.** On a line chart the "(no value)" point is connected to the months around it, so it can read as an extra step in time. It was kept on purpose: hiding the row would lose data without telling the user.
+- **Short CSV rows shift left.** The CSV parser fills columns in order, so a row with fewer values than columns puts each value one column too early (`50,3` under `month,sales,awards` becomes month `50`, sales `3`). The parser can't know which value is missing; such rows should be reported as malformed instead of being read.
