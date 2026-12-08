@@ -9,7 +9,7 @@ import {
   YAxis,
 } from "recharts";
 import type { ChartProps } from "./Chart";
-import { formatXAxisLabel, withGaps } from "./chartData";
+import { formatXAxisLabel, formatYAxisTooltip, withGaps } from "./chartData";
 import { useChartTheme } from "./chartTheme";
 
 const BarChart = ({ chart, data }: ChartProps) => {
@@ -57,6 +57,8 @@ const BarChart = ({ chart, data }: ChartProps) => {
         ))}
 
         <Tooltip
+          formatter={formatYAxisTooltip}
+          filterNull={false}
           cursor={{ fill: theme.grid, opacity: 0.45 }}
           contentStyle={{
             background: theme.tooltipBg,

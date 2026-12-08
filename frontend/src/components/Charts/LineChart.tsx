@@ -8,7 +8,7 @@ import {
   YAxis,
 } from "recharts";
 import type { ChartProps } from "./Chart";
-import { formatXAxisLabel, withGaps } from "./chartData";
+import { formatXAxisLabel, formatYAxisTooltip, withGaps } from "./chartData";
 import { useChartTheme } from "./chartTheme";
 
 const LineChart = ({ chart, data }: ChartProps) => {
@@ -39,6 +39,8 @@ const LineChart = ({ chart, data }: ChartProps) => {
           tick={{ fill: theme.axisText, fontSize: 11 }}
         />
         <Tooltip
+          formatter={formatYAxisTooltip}
+          filterNull={false}
           cursor={{ stroke: theme.axisLine, strokeDasharray: "3 3" }}
           contentStyle={{
             background: theme.tooltipBg,
