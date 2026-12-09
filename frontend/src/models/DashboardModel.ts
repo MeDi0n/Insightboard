@@ -16,6 +16,7 @@ export const DashboardStatus = {
 export const DashboardSchema = z.object({
   status: z.enum(DashboardStatus),
   spec: DashboardSpecSchema.nullable(),
+  chartCount: z.number().nullable(),
 });
 
 export type Dashboard = z.infer<typeof DashboardSchema>;

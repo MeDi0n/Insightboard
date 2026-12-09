@@ -1,10 +1,10 @@
 import "./DashboardSkeleton.css";
 
-const DashboardSkeleton = () => {
+const DashboardSkeleton = ({ count = 2 }: { count?: number }) => {
   return (
     <div className="dashboard-skeleton" aria-busy="true">
       <div className="skeleton-grid">
-        {[0, 1].map((i) => (
+        {Array.from({ length: count }).map((_, i) => (
           <div className="skeleton-card" key={i}>
             <div className="skeleton-line" />
             <div className="skeleton-block" />

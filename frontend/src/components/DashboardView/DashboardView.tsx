@@ -20,7 +20,8 @@ const DashboardView = ({ id }: DashboardViewProps) => {
 
   if (isLoading) return <DashboardSkeleton />;
 
-  if (data?.status === DashboardStatus.Processing) return <GeneratingState />;
+  if (data?.status === DashboardStatus.Processing)
+    return <GeneratingState count={data.chartCount ?? undefined} />;
 
   if (errorInfo)
     return (

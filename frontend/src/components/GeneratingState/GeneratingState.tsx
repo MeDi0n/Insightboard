@@ -1,7 +1,7 @@
 import DashboardSkeleton from "../DashboardSkeleton/DashboardSkeleton";
 import "./GeneratingState.css";
 
-const GeneratingState = () => {
+const GeneratingState = ({ count }: { count?: number }) => {
   return (
     <div className="generating">
       <span className="generating-badge">
@@ -12,7 +12,7 @@ const GeneratingState = () => {
         AI is analysing the data structure and picking chart types
       </p>
 
-      <DashboardSkeleton />
+      <DashboardSkeleton count={count} />
     </div>
   );
 };

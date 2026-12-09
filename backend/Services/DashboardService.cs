@@ -175,6 +175,7 @@ public class DashboardService : IDashboardService
             Id = id,
             FileName = filename,
             CreatedAt = DateTimeOffset.UtcNow,
+            ChartCount = requestedChartCount,
         };
         await _store.Add(dashboard);
         await _queue.EnqueueAsync(
