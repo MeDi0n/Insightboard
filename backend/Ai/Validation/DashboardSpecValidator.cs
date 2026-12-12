@@ -6,7 +6,7 @@ namespace Insightboard.Api.Ai.Validation;
 
 public class DashboardSpecValidator
 {
-    public SpecValidationResult Validate(string aiResponse, List<string> columns, int ChartCount)
+    public SpecValidationResult Validate(string aiResponse, List<string> columns, int? ChartCount)
     {
         DashboardSpec? response;
         try
@@ -40,9 +40,16 @@ public class DashboardSpecValidator
         }
         else
         {
-            if (response.Charts.Count != ChartCount)
+            if (ChartCount != null)
             {
-                errors.Add($"Expected: {ChartCount} Received: {response.Charts.Count}");
+                if (response.Charts.Count != ChartCount)
+                {
+                    errors.Add($"Expected: {ChartCount} Received: {response.Charts.Count}");
+                }
+            }
+            else if (response.Charts.Count > 6)
+            {
+                errors.Add($"At most 6 charts allowed, received: {response.Charts.Count}");
             }
             foreach (var chart in response.Charts)
             {

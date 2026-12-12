@@ -177,4 +177,21 @@ public class DashboardSpecValidatorTests
         // Assert
         Assert.Contains("Expected: 2 Received: 1", result.Errors!);
     }
+
+    [Fact]
+    public void Validate_EditWithTooManyCharts_ReturnsInvalid()
+    {
+        // Arrange
+        var validator = new DashboardSpecValidator();
+        var example = """
+            {"charts":[{"type":"bar","title":"sales","x":"month","y":"sales"}, {"type":"bar","title":"sales","x":"month","y":"sales"}, {"type":"bar","title":"sales","x":"month","y":"sales"}, {"type":"bar","title":"sales","x":"month","y":"sales"}, {"type":"bar","title":"sales","x":"month","y":"sales"}, {"type":"bar","title":"sales","x":"month","y":"sales"}, {"type":"bar","title":"sales","x":"month","y":"sales"}]}
+            """;
+        List<string> columns = ["month", "sales"];
+
+        // Act
+        var result = validator.Validate(example, columns, null);
+
+        // Assert
+        Assert.Contains("At most 6 charts allowed, received: 7", result.Errors!);
+    }
 }
