@@ -8,4 +8,5 @@ public class DashboardModel
     public required string FileName { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public int? ChartCount { get; set; }
+    public string? EditError { get; set; }
 }
