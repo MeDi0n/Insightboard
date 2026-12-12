@@ -47,20 +47,23 @@ public class DashboardGenerationWorker : BackgroundService
 
             try
             {
-                var spec = await _dashboardService.GenerateAsync(
-                    job.DashboardId,
-                    job.Table,
-                    job.ChartCount
-                );
+                if (job is DashboardGenerationJob generationJob)
+                {
+                    var spec = await _dashboardService.GenerateAsync(
+                        job.DashboardId,
+                        generationJob.Table,
+                        generationJob.ChartCount
+                    );
 
-                if (spec == null)
-                {
-                    dashboard.Status = DashboardStatus.Failed;
-                }
-                else
-                {
-                    dashboard.Status = DashboardStatus.Done;
-                    dashboard.Spec = spec;
+                    if (spec == null)
+                    {
+                        dashboard.Status = DashboardStatus.Failed;
+                    }
+                    else
+                    {
+                        dashboard.Status = DashboardStatus.Done;
+                        dashboard.Spec = spec;
+                    }
                 }
                 await _store.Update(dashboard);
             }

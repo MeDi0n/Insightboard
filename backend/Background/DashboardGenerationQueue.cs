@@ -4,15 +4,14 @@ namespace Insightboard.Api.Background;
 
 public class DashboardGenerationQueue
 {
-    private readonly Channel<DashboardGenerationJob> _channel =
-        Channel.CreateUnbounded<DashboardGenerationJob>();
+    private readonly Channel<DashboardJob> _channel = Channel.CreateUnbounded<DashboardJob>();
 
-    public ValueTask EnqueueAsync(DashboardGenerationJob job)
+    public ValueTask EnqueueAsync(DashboardJob job)
     {
         return _channel.Writer.WriteAsync(job);
     }
 
-    public ValueTask<DashboardGenerationJob> DequeueAsync(CancellationToken cancellationToken)
+    public ValueTask<DashboardJob> DequeueAsync(CancellationToken cancellationToken)
     {
         return _channel.Reader.ReadAsync(cancellationToken);
     }
