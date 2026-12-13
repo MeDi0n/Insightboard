@@ -65,6 +65,28 @@ public class DashboardGenerationWorker : BackgroundService
                         dashboard.Spec = spec;
                     }
                 }
+                else if (job is DashboardEditJob editJob)
+                {
+                    var spec = await _dashboardService.EditAsync(
+                        editJob.DashboardId,
+                        editJob.UserEditText
+                    );
+
+                    if (spec == null)
+                    {
+                        dashboard.Status = DashboardStatus.Done;
+                        dashboard.EditError =
+                            "Couldn't apply the edit. Try rephrasing your request.";
+                    }
+                    else
+                    {
+                        dashboard.Status = DashboardStatus.Done;
+                        dashboard.EditError = null;
+                        dashboard.ChartCount = spec.Charts.Count;
+                        dashboard.Spec = spec;
+                    }
+                }
+
                 await _store.Update(dashboard);
             }
             catch (Exception ex)
