@@ -84,6 +84,56 @@ public class DashboardService : IDashboardService
         return null;
     }
 
+    public async Task<DashboardSpec?> EditAsync(Guid dashboardId, string userEditText)
+    {
+        var dashboard = await _store.Get(dashboardId);
+
+        if (dashboard == null || dashboard.Spec == null)
+        {
+            return null;
+        }
+
+        var columns = dashboard.Spec.Columns;
+        var errors = new List<string>();
+
+        for (int i = 0; i < 3; i++)
+        {
+            var prompt = _builder.BuildEdit(columns, errors, dashboard.Spec.Charts, userEditText);
+
+            var stopwatch = Stopwatch.StartNew();
+            var response = await _ai.SendMessageAsync(prompt);
+
+            var durationMs = (int)stopwatch.ElapsedMilliseconds;
+
+            var result = _validator.Validate(response.Text, columns, null);
+
+            await _aiCallLogStore.AddAsync(
+                new AiCallLog
+                {
+                    Id = Guid.NewGuid(),
+                    DashboardId = dashboardId,
+                    Attempt = i + 1,
+                    Model = response.Model,
+                    InputTokens = response.InputTokens,
+                    OutputTokens = response.OutputTokens,
+                    DurationMs = durationMs,
+                    IsValid = result.IsValid,
+                    CreatedAt = DateTimeOffset.UtcNow,
+                }
+            );
+
+            if (result.IsValid)
+            {
+                result.Spec!.Data = dashboard.Spec.Data;
+                result.Spec!.Columns = dashboard.Spec.Columns;
+                return result.Spec;
+            }
+            errors = result.Errors ?? new List<string>();
+        }
+
+        return null;
+    }
+
     private const long MaxFileSizeBytes = 5 * 1024 * 1024;
     private const int MaxChartCount = 6;
     private const int DefaultChartCount = 2;
