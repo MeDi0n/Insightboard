@@ -134,6 +134,33 @@ public class DashboardService : IDashboardService
         return null;
     }
 
+    public async Task<DashboardEditStatus> RequestEditAsync(Guid dashboardId, string userEditText)
+    {
+        var isTextEmpty = string.IsNullOrWhiteSpace(userEditText);
+        if (isTextEmpty)
+        {
+            return DashboardEditStatus.EmptyMessage;
+        }
+
+        var dashboard = await _store.Get(dashboardId);
+        if (dashboard == null)
+        {
+            return DashboardEditStatus.NotFound;
+        }
+
+        if (dashboard.Status == DashboardStatus.Processing)
+        {
+            return DashboardEditStatus.AlreadyProcessing;
+        }
+        dashboard.Status = DashboardStatus.Processing;
+        await _store.Update(dashboard);
+        await _queue.EnqueueAsync(
+            new DashboardEditJob { UserEditText = userEditText, DashboardId = dashboardId }
+        );
+
+        return DashboardEditStatus.Queued;
+    }
+
     private const long MaxFileSizeBytes = 5 * 1024 * 1024;
     private const int MaxChartCount = 6;
     private const int DefaultChartCount = 2;
