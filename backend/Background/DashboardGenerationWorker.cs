@@ -91,12 +91,16 @@ public class DashboardGenerationWorker : BackgroundService
             }
             catch (Exception ex)
             {
-                dashboard.Status = DashboardStatus.Failed;
-                _logger.LogError(
-                    ex,
-                    "Generation failed for dashboard {DashboardId}",
-                    job.DashboardId
-                );
+                if (job is DashboardEditJob)
+                {
+                    dashboard.Status = DashboardStatus.Done;
+                    dashboard.EditError = "Something went wrong. Please try again later.";
+                }
+                else
+                {
+                    dashboard.Status = DashboardStatus.Failed;
+                }
+                _logger.LogError(ex, "Job failed for dashboard {DashboardId}", job.DashboardId);
                 await _store.Update(dashboard);
             }
         }
